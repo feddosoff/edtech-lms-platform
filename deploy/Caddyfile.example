@@ -1,0 +1,28 @@
+﻿# Caddy для lms.example.com: EdTech LMS platform + /health ботов.
+# Файл-образец. На сервере его ставит владелец,
+# затем: caddy validate --config /etc/caddy/Caddyfile и systemctl reload caddy.
+# Сервер с ботами (S3 provider, <SERVER_IP>): /health ОБЯЗАТЕЛЕН.
+# (200 ok / 503 telegram-down). Не удалять блок handle /health.
+
+lms.example.com {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Логи доступа выключены: в адресах входа ученика есть личные токены (как в platform.service).
+	# Ошибки приложения смотреть: journalctl -u platform -n 100
+	log {
+		output discard
+	}
+
+	# /health ботов (127.0.0.1:8080, сервис lms-bots). Путь точно /health.
+	handle /health {
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# Всё остальное — платформа: сайт, вход по ссылке, /kurs, /pay/prodamus, /pay/done/…
+	# gunicorn из deploy/platform.service слушает 127.0.0.1:8000.
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+}
+

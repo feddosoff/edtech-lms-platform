@@ -1,0 +1,9 @@
+[Unit]
+Description=Platform nightly backup
+
+[Service]
+Type=oneshot
+User=platform
+WorkingDirectory=/srv/platform/app
+Environment=APP_ENV_FILE=/srv/platform/.env
+ExecStart=/srv/platform/venv/bin/flask --app wsgi backup
